@@ -29,21 +29,13 @@ pub fn secrets_id(project: &Path) -> Result<Option<String>, CsprojError> {
     Ok(id.map(str::to_owned))
 }
 
-fn new_id() -> String {
-    let read = fs::read_to_string("/proc/sys/kernel/random/uuid");
-    read.map(|id| id.trim().to_owned()).unwrap_or_else(|_| {
-        let nanos = jiff::Timestamp::now().as_nanosecond();
-        format!("{:032x}", nanos.unsigned_abs())
-    })
-}
-
 /// The file to open: gives the project a `UserSecretsId` when it has none, as `dotnet
 /// user-secrets init` does, and creates an empty `secrets.json`.
 pub fn ensure(project: &Path, home: &Path) -> Result<PathBuf, SecretsError> {
     let id = match secrets_id(project)? {
         Some(id) => id,
         None => {
-            let id = new_id();
+            let id = uuid::Uuid::new_v4().to_string();
             edit_file(project, &[CsprojEdit::set("UserSecretsId", Scope::All, &id)])?;
             id
         }

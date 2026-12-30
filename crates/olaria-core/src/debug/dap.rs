@@ -23,8 +23,13 @@ use crate::protocol::rpc::{RpcError, read_message, write_message};
 
 const VERSION: &str = "3.2.0-1092";
 
-/// File of the pinned version for this architecture and the SHA-256 published with it.
-#[cfg(target_arch = "aarch64")]
+/// File of the pinned version for this system and its SHA-256.
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+const ARCHIVE: (&str, &str) = (
+    "netcoredbg-osx-arm64.zip",
+    "f4fa33b3ff874910cc184b4bb3b9c56d0abdf5c6521cee0b144d7c6e4a6e59ea",
+);
+#[cfg(all(not(target_os = "macos"), target_arch = "aarch64"))]
 const ARCHIVE: (&str, &str) = (
     "netcoredbg-linux-arm64.tar.gz",
     "065ff49badec8a695dbea2de6ab6a330c774a191e426a217ab8cc05250627ccb",
@@ -77,7 +82,7 @@ impl Netcoredbg {
         curl.args(["--connect-timeout", "20", "--speed-limit", "1000", "--speed-time", "30"]);
         run(curl.arg("--output").arg(&archive).arg(url))?;
 
-        let mut check = Command::new("sha256sum")
+        let mut check = checker()
             .args(["--check", "--status"])
             .current_dir(temporary.path())
             .stdin(Stdio::piped())
@@ -88,7 +93,8 @@ impl Netcoredbg {
         if !check.wait()?.success() {
             return Err(io::Error::other("o arquivo baixado não é o esperado"));
         }
-        run(Command::new("tar").arg("-xzf").arg(&archive).arg("-C").arg(temporary.path()))?;
+        // The `tar` of macOS also opens the `.zip` published for it.
+        run(Command::new("tar").arg("-xf").arg(&archive).arg("-C").arg(temporary.path()))?;
         match std::fs::rename(temporary.path().join("netcoredbg"), &self.dir) {
             // Another installation finished first.
             Err(_) if self.is_installed() => Ok(()),
@@ -149,6 +155,16 @@ impl Netcoredbg {
         lock(&client.shared).remote = true;
         Ok(client)
     }
+}
+
+fn checker() -> Command {
+    if cfg!(target_os = "macos") {
+        // `sha256sum` only comes with the newest versions.
+        let mut command = Command::new("shasum");
+        command.args(["--algorithm", "256"]);
+        return command;
+    }
+    Command::new("sha256sum")
 }
 
 fn run(command: &mut Command) -> io::Result<()> {

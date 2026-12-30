@@ -13,7 +13,7 @@ use crate::support::process::Cancel;
 
 #[derive(Debug, thiserror::Error)]
 pub enum DotnetError {
-    #[error("O .NET SDK não foi encontrado. Instale o pacote dotnet-sdk-10.0 e tente de novo.")]
+    #[error("O .NET SDK não foi encontrado. Instale o .NET SDK 10 e tente de novo.")]
     NotFound,
     #[error("Não foi possível executar o dotnet: {0}")]
     Io(#[from] io::Error),
@@ -53,6 +53,12 @@ impl SdkVersion {
     }
 }
 
+/// The folders of the official installer and of Homebrew.
+#[cfg(target_os = "macos")]
+const INSTALLED: &[&str] = &["/usr/local/share/dotnet", "/opt/homebrew/opt/dotnet/libexec"];
+#[cfg(not(target_os = "macos"))]
+const INSTALLED: &[&str] = &[];
+
 #[derive(Debug, Clone)]
 pub struct Dotnet {
     program: PathBuf,
@@ -60,7 +66,7 @@ pub struct Dotnet {
 }
 
 impl Dotnet {
-    /// Finds `dotnet` in `PATH`, in `DOTNET_ROOT` or in `~/.dotnet`.
+    /// Finds `dotnet` in `PATH`, in `DOTNET_ROOT`, in `~/.dotnet` or where the installer puts it.
     ///
     /// An app opened from the system menu does not inherit the `PATH` set up in the shell.
     pub fn locate(home: &Path) -> Self {
@@ -69,6 +75,7 @@ impl Dotnet {
         let found = env::split_paths(&path)
             .chain(root)
             .chain([home.join(".dotnet")])
+            .chain(INSTALLED.iter().map(PathBuf::from))
             .map(|dir| dir.join("dotnet"))
             .find(|program| program.is_absolute() && program.is_file());
         Self::new(found.unwrap_or_else(|| "dotnet".into()))

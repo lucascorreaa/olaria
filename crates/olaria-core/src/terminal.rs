@@ -14,7 +14,7 @@ use std::{
     process::{Command, Stdio},
 };
 
-use rustix::process::{Pid, Signal, getpgid, getpgrp, kill_process_group};
+use rustix::process::{Pid, Signal, getpgid, getpgrp, kill_process_group, test_kill_process};
 use tempfile::TempDir;
 
 /// Runs from a file, after a `set --` with the messages folder, the title, the program's folder
@@ -160,7 +160,7 @@ impl ExternalProgram {
         let mut lines = started.lines();
         let process = lines.next().and_then(|id| id.parse().ok()).and_then(Pid::from_raw);
         let Some(process) = process else { return ExternalState::Starting };
-        if !Path::new("/proc").join(process.as_raw_nonzero().to_string()).exists() {
+        if test_kill_process(process).is_err() {
             self.process = None;
             return ExternalState::Closed;
         }

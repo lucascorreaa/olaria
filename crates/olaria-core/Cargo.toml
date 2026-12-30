@@ -24,7 +24,11 @@ tempfile = "3"
 thiserror = "2"
 tree-sitter = "0.27"
 tree-sitter-c-sharp = "0.23"
+uuid = { version = "1", features = ["v4"] }
 zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+sysinfo = { version = "0.40", default-features = false, features = ["system", "user"] }
 
 [lints]
 workspace = true

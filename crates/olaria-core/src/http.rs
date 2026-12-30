@@ -197,9 +197,7 @@ impl HttpFile {
 /// Values created at send time.
 fn generated(name: &str) -> Option<String> {
     match name.split_whitespace().next()? {
-        "$guid" | "$uuid" => {
-            std::fs::read_to_string("/proc/sys/kernel/random/uuid").ok().map(|id| id.trim().into())
-        }
+        "$guid" | "$uuid" => Some(uuid::Uuid::new_v4().to_string()),
         "$timestamp" => Some(Timestamp::now().as_second().to_string()),
         "$datetime" => Some(Timestamp::now().to_string()),
         "$randomInt" => Some((Timestamp::now().subsec_nanosecond() % 1000).to_string()),

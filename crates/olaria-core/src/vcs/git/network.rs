@@ -2,6 +2,7 @@
 //! cancelled.
 
 use std::{
+    ffi::OsStr,
     io::{self, Read as _},
     path::{Path, PathBuf},
     process::{Command, ExitStatus},
@@ -97,8 +98,7 @@ impl Network {
 
     /// Runs Git in a session of its own: nothing it starts can ask in the terminal Olaria came from.
     fn run(&self, git: Command) -> Result<(), GitError> {
-        let mut detached = Command::new("setsid");
-        detached.arg("--wait").arg(git.get_program());
+        let mut detached = detached(git.get_program());
         // A server that goes silent does not hold the operation forever.
         detached.args(["-c", "http.lowSpeedLimit=1", "-c", "http.lowSpeedTime=60"]);
         detached.args(git.get_args());
@@ -144,6 +144,23 @@ impl Network {
         });
         finish(status?, cancelled, &said)
     }
+}
+
+#[cfg(not(target_os = "macos"))]
+fn detached(program: &OsStr) -> Command {
+    let mut command = Command::new("setsid");
+    command.arg("--wait").arg(program);
+    command
+}
+
+/// macOS has no `setsid`: a group of its own can be cancelled, and SSH is told not to use the
+/// terminal. Git itself already is, by `GIT_TERMINAL_PROMPT`.
+#[cfg(target_os = "macos")]
+fn detached(program: &OsStr) -> Command {
+    use std::os::unix::process::CommandExt as _;
+    let mut command = Command::new(program);
+    command.process_group(0).env("SSH_ASKPASS_REQUIRE", "force");
+    command
 }
 
 fn finish(status: ExitStatus, cancelled: bool, said: &[String]) -> Result<(), GitError> {

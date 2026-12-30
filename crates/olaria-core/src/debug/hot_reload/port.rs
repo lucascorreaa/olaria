@@ -17,7 +17,10 @@ use std::{
 };
 
 use super::agent::Greeting;
-use crate::diagnostics::ipc::{self, RESUME_RUNTIME, SET_VARIABLE, ask};
+use crate::{
+    diagnostics::ipc::{self, RESUME_RUNTIME, SET_VARIABLE, ask},
+    support::processes::variable,
+};
 
 /// Where `dotnet watch` waits for whoever applies the changes.
 const PIPE: &str = "DOTNET_WATCH_HOTRELOAD_NAMEDPIPE_NAME";
@@ -124,21 +127,14 @@ fn greeting(mut stream: UnixStream) -> io::Result<(i64, UnixStream)> {
 }
 
 fn pipe_of(process: i64) -> Option<String> {
-    variable_of(process, PIPE).filter(|pipe| !pipe.is_empty())
+    variable(process, PIPE).filter(|pipe| !pipe.is_empty())
 }
 
 fn greeting_of(process: i64) -> Greeting {
-    let hooks = variable_of(process, HOOKS).unwrap_or_default();
+    let hooks = variable(process, HOOKS).unwrap_or_default();
     let piece = hooks.split(':').find(|hook| hook.ends_with(PIECE));
     let piece = piece.and_then(|piece| std::fs::read(piece).ok());
     piece.map_or(Greeting::WithProcess, |piece| Greeting::of(&piece))
-}
-
-fn variable_of(process: i64, name: &str) -> Option<String> {
-    let environment = std::fs::read(format!("/proc/{process}/environ")).ok()?;
-    let mut variables = environment.split(|byte| *byte == 0);
-    let value = variables.find_map(|it| it.strip_prefix(format!("{name}=").as_bytes()))?;
-    Some(String::from_utf8_lossy(value).into_owned())
 }
 
 /// The Unix socket of a .NET named pipe.
