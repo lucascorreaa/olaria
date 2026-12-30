@@ -1,0 +1,26 @@
+name: Debugger probe
+on: {push: {branches: [dbg-probe]}}
+permissions: {contents: read}
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with: {dotnet-version: 10.0.x}
+      - run: |
+          set +e
+          sleep infinity & P=$!; sleep 1; kill -0 $P && echo "sleep infinity OK" || echo "sleep infinity FAILS"; kill $P
+          curl -sLO https://github.com/Samsung/netcoredbg/releases/download/3.2.0-1092/netcoredbg-osx-arm64.zip
+          tar -xf netcoredbg-osx-arm64.zip; ls -l netcoredbg; codesign -dv netcoredbg/netcoredbg; netcoredbg/netcoredbg --version
+          dotnet new console -o app >/dev/null; printf 'var a = 1;\nConsole.WriteLine("oi " + a);\nConsole.ReadLine();\n' > app/Program.cs
+          dotnet build app -v q | tail -2; D=$(which dotnet); DLL=$PWD/app/bin/Debug/net10.0/app.dll; N=$PWD/netcoredbg/netcoredbg
+          for m in direct sh bash zsh env; do
+            echo "=== $m"
+            case $m in
+              direct) python3 probe/dap.py $N $D $DLL;;
+              env) python3 probe/dap.py $N /usr/bin/env $D $DLL;;
+              *) python3 probe/dap.py $N /bin/$m -c 'tty=$1; shift; exec "$@" <"$tty" >"$tty" 2>&1' sh /dev/null $D $DLL;;
+            esac
+          done
