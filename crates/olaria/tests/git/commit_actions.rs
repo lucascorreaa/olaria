@@ -41,6 +41,10 @@ impl Ui {
     }
 
     fn pick(&mut self, row: &str, item: &str) {
+        // The window takes one operation at a time.
+        self.wait_until("o Git terminar", |ui| {
+            !ui.read_editor(|editor, cx| editor.git().read(cx).is_busy())
+        });
         self.right_click(row);
         self.wait_until("abrir o menu", |ui| ui.shows(item));
         self.click(item);
@@ -178,7 +182,7 @@ fn tags_are_created_sent_and_deleted() {
     ui.pick("Marca: v0.8.0", "Enviar para origin");
     ui.wait_until("enviar", |ui| on_server(ui).contains("v0.8.0"));
     ui.pick("Marca: v0.8.0", "Excluir de origin");
-    ui.wait_until("perguntar", |ui| ui.shows("Excluir a marca v0.8.0 de origin, para todos?"));
+    assert!(ui.shows("Excluir a marca v0.8.0 de origin, para todos?"));
     ui.click("Confirmar exclusão da marca");
     ui.wait_until("excluir do servidor", |ui| on_server(ui).is_empty());
 
