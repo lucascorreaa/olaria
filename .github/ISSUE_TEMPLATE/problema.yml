@@ -1,0 +1,62 @@
+name: Problema
+description: Algo não funciona como deveria
+title: "[Sistema] Área: o que acontece"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Como coletar estes dados está no [guia de testes](https://github.com/ThiagoNascBarros/olaria/blob/develop/docs/TESTES.md). Falha de segurança vai pelo [SECURITY.md](https://github.com/ThiagoNascBarros/olaria/blob/develop/SECURITY.md), não por aqui.
+  - type: dropdown
+    id: sistema
+    attributes:
+      label: Sistema
+      options: [Linux, macOS, Linux e macOS]
+    validations:
+      required: true
+  - type: textarea
+    id: ambiente
+    attributes:
+      label: Ambiente
+      value: |
+        - Olaria (versão ou commit):
+        - Sistema e versão:
+        - Processador:
+        - .NET SDK:
+    validations:
+      required: true
+  - type: dropdown
+    id: gravidade
+    attributes:
+      label: Gravidade
+      options: [Crítica, Alta, Média, Baixa]
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para repetir
+      placeholder: |
+        1. Abrir a solução
+        2. Apertar F5
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que deveria acontecer
+    validations:
+      required: true
+  - type: textarea
+    id: aconteceu
+    attributes:
+      label: O que aconteceu
+      description: Mensagem de erro, print ou vídeo. Apague senhas e dados pessoais.
+    validations:
+      required: true
+  - type: dropdown
+    id: frequencia
+    attributes:
+      label: Frequência
+      options: [Sempre, Às vezes, Uma vez]
+    validations:
+      required: true

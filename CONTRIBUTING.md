@@ -4,8 +4,9 @@ Thanks for your interest. Bug reports, ideas and pull requests are welcome.
 
 ## Before you start
 
-- For a bug, open an issue with your distribution, the Olaria version (`olaria --version`), the
-  .NET SDK version (`dotnet --version`) and the steps to reproduce it.
+- For a bug, open an issue with your system, the Olaria version (`olaria --version`), the .NET SDK
+  version (`dotnet --version`) and the steps to reproduce it. The test guide for Linux and macOS is
+  [docs/TESTES.md](docs/TESTES.md), in Portuguese.
 - For a larger change, open an issue first so we can agree on the approach before you write code.
 - Security problems go through [SECURITY.md](SECURITY.md), not public issues.
 
