@@ -189,7 +189,8 @@ impl ProblemsPanel {
             return;
         }
         let count = self.shown.rows.len();
-        match (event.keystroke.key.as_str(), event.keystroke.modifiers.control) {
+        let modifiers = event.keystroke.modifiers;
+        match (event.keystroke.key.as_str(), modifiers.control || modifiers.secondary(cx)) {
             ("down", _) if count > 0 => {
                 self.selected = Some(self.selected.map_or(0, |index| (index + 1).min(count - 1)));
             }

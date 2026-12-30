@@ -1003,7 +1003,7 @@ impl Render for DocumentPanel {
                         });
                         window.on_mouse_event(move |event: &ScrollEvent, phase, _, cx| {
                             let is_zoom = phase == DispatchPhase::Capture
-                                && event.modifiers.control
+                                && (event.modifiers.control || event.modifiers.secondary(cx))
                                 && bounds.contains(&event.position);
                             let delta = event.delta.pixel_delta(px(1.)).y;
                             if is_zoom {

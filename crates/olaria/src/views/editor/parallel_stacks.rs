@@ -80,7 +80,7 @@ impl ParallelStacksPanel {
 
     fn on_wheel(&mut self, event: &ScrollEvent, _: &mut Window, cx: &mut Context<Self>) {
         let delta = event.delta.pixel_delta(px(20.));
-        if event.modifiers.control {
+        if event.modifiers.control || event.modifiers.secondary(cx) {
             let factor = if delta.y > px(0.) { 1.1 } else { 1. / 1.1 };
             self.set_zoom(self.zoom * factor, cx);
         } else {

@@ -17,7 +17,7 @@ Como testar a Olaria no Linux e no macOS e como relatar o que encontrar.
 | Excluir para a Lixeira | Sim | Ainda não: vai para `~/.local/share/Trash` |
 | Abrir pasta no gerenciador de arquivos | Sim | Ainda não |
 | Depurar em contêiner | Sim | Ainda não |
-| Atalhos | `Ctrl` | `Ctrl`; `Cmd` só para copiar, colar e editar texto |
+| Atalhos | `Ctrl`, como no Visual Studio | Os mesmos com `Ctrl`; os simples também com `Cmd` (`Cmd+S`) |
 
 "Ainda não" é conhecido: não precisa de issue nova. macOS em Intel não é testado.
 

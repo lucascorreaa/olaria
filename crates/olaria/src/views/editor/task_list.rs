@@ -257,7 +257,8 @@ impl TaskListPanel {
     fn on_key(&mut self, event: &KeyDownEvent, _: &mut Window, cx: &mut Context<Self>) {
         let key = event.keystroke.key.as_str();
         let count = self.shown.len();
-        match (key, event.keystroke.modifiers.control) {
+        let modifiers = event.keystroke.modifiers;
+        match (key, modifiers.control || modifiers.secondary(cx)) {
             ("down", _) if count > 0 => {
                 self.selected = Some(self.selected.map_or(0, |index| (index + 1).min(count - 1)));
             }

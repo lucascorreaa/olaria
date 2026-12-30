@@ -274,7 +274,7 @@ impl GitRepositoryPanel {
             )
             .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
                 this.focus_handle.focus(window, cx);
-                if event.modifiers().control {
+                if event.modifiers().secondary(cx) {
                     return this.toggle_mark(&hash, cx);
                 }
                 this.select(hash.clone(), cx);

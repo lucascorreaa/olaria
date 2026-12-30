@@ -1,5 +1,8 @@
 //! Application actions and shortcuts.
 
+#[cfg(target_os = "macos")]
+mod macos;
+
 use gpui_kit::{
     Action, App, KeyBinding, NoAction, actions, base,
     component::{input, menu},
@@ -540,6 +543,10 @@ pub struct SetAutoSave(pub AutoSave);
 pub struct RunOutside(pub bool);
 
 pub fn bind_keys(cx: &mut App) {
+    #[cfg(target_os = "macos")]
+    macos::bind_text_keys(cx);
+    #[cfg(target_os = "macos")]
+    let own = cx.key_bindings().borrow().bindings().len();
     cx.bind_keys([
         KeyBinding::new("ctrl-shift-n", NewProject, None),
         KeyBinding::new("ctrl-shift-o", OpenProject, None),
@@ -783,4 +790,6 @@ pub fn bind_keys(cx: &mut App) {
     let keys =
         ["ctrl-s", "ctrl-w", "ctrl-p", "ctrl-t", "ctrl-q", "ctrl-g", "alt-left", "alt-right"];
     cx.bind_keys(keys.map(|key| KeyBinding::new(key, NoAction, Some("Terminal"))));
+    #[cfg(target_os = "macos")]
+    macos::repeat_with_cmd(own, cx);
 }
