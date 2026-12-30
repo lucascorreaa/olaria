@@ -10,7 +10,7 @@ Como testar a Olaria no Linux e no macOS e como relatar o que encontrar.
 | Interface, editor, busca, temas | Sim | Sim |
 | Inteligência de C#, compilar, NuGet, testes | Sim | Sim |
 | Git com servidor (clonar, buscar, receber, enviar) | Sim | Sim |
-| Depurar com F5, anexar a processo, diagnóstico | Sim | Sim, em validação |
+| Depurar com F5, anexar a processo, diagnóstico | Sim | Sim |
 | Terminal da Olaria | Sim | Sim |
 | Terminal do sistema ("Executar em") | Sim | Ainda não |
 | Guardar senhas no chaveiro | `secret-tool` | Ainda não |
@@ -91,7 +91,8 @@ cargo test --workspace
 cargo test --workspace -- --include-ignored
 ```
 
-O segundo comando também roda os que usam o .NET SDK e a internet.
+O segundo comando também roda os que usam o .NET SDK, o Docker e a internet. No macOS, acrescente
+`--skip in_a_container`.
 
 ## Abrir uma issue
 
