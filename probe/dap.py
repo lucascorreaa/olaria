@@ -28,6 +28,9 @@ send('initialize',dict(clientID='x',adapterID='coreclr',linesStartAt1=True,colum
 ready.wait(5); c=None
 if mode=='launch-first':
     send('launch',dict(program=dotnet,args=[dll],cwd=os.getcwd(),env={})); time.sleep(.3); bps()
+elif mode=='sh':
+    open('/tmp/tty','w').close()
+    send('launch',dict(name='x',type='coreclr',program='/bin/sh',args=['-c','tty=$1; shift; exec "$@" <"$tty" >"$tty" 2>&1','sh','/tmp/tty',dotnet,dll],cwd=os.getcwd(),env={},justMyCode=True,stopAtEntry=False)); bps()
 elif mode=='bps-first':
     bps(); send('launch',dict(program=dotnet,args=[dll],cwd=os.getcwd(),env={}))
 elif mode=='attach':
@@ -40,5 +43,6 @@ elif mode=='suspend':
     s,_=l.accept(); print('greeting',s.recv(34)[:8],'pid',c.pid,flush=True)
     send('attach',dict(processId=c.pid)); time.sleep(.5); bps(); time.sleep(1.5); rq(s,4,1)
 print('HIT' if done.wait(15) else 'NO HIT',mode,flush=True); time.sleep(1)
+if mode=='sh': print('antes de parar:',repr(open('/tmp/tty').read()[:60]))
 if c: print('out:',open('out.txt').read()[:80]); c.kill()
 p.kill()

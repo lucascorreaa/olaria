@@ -4,7 +4,7 @@ permissions: {contents: read}
 jobs:
   mac:
     runs-on: ${{ matrix.os }}
-    strategy: {fail-fast: false, matrix: {os: [macos-15, macos-14, macos-26]}}
+    strategy: {fail-fast: false, matrix: {os: [macos-15, macos-latest, macos-26]}}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -16,6 +16,6 @@ jobs:
           curl -sLO https://github.com/Samsung/netcoredbg/releases/download/3.2.0-1092/netcoredbg-osx-arm64.zip
           tar -xf netcoredbg-osx-arm64.zip; ls -l netcoredbg; codesign -dv netcoredbg/netcoredbg; netcoredbg/netcoredbg --version
           echo "{\"sdk\":{\"version\":\"10.0.100\",\"rollForward\":\"latestFeature\"}}" > global.json; dotnet --version
-          dotnet new console -o app >/dev/null; printf 'for (var i = 0; ; i++)\n{\n    Thread.Sleep(300);\n    Console.WriteLine("volta " + i);\n}\n' > app/Program.cs
+          dotnet new console -o app >/dev/null; printf 'for (var i = 0; ; i++)\n{\n    Thread.Sleep(20);\n    Console.WriteLine("volta " + i);\n}\n' > app/Program.cs
           dotnet build app -v q | tail -2; D=$(which dotnet); DLL=$(ls $PWD/app/bin/Debug/*/app.dll); ls $DLL; N=$PWD/netcoredbg/netcoredbg
-          for m in launch-first bps-first attach suspend; do echo "=== $m"; python3 probe/dap.py $m $N $D $DLL; done
+          for m in sh sh sh launch-first suspend; do echo "=== $m"; python3 probe/dap.py $m $N $D $DLL; done
