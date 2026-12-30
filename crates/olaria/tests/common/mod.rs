@@ -24,6 +24,7 @@ use olaria::{assets::Assets, workspace::Workspace};
 use olaria_core::{
     config::settings::{AppDirs, AutoSave, Settings},
     dotnet::Dotnet,
+    support::processes::{self, Process},
     terminal::SystemTerminal,
 };
 
@@ -45,8 +46,8 @@ case "$1 $2" in
   "new console") mkdir -p "$out"; echo "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup></Project>" > "$out/$name.csproj"
     printf '\357\273\277Console.WriteLine("Hello, World!");\n' > "$out/Program.cs"; echo "projeto criado" ;;
   "sln "*) case "$3" in
-      add) sed -i "s#</Solution>#<Project Path=\"$4\" /></Solution>#" "$2"; echo "projeto adicionado" ;;
-      remove) sed -i "s#<Project Path=\"$4\" />##" "$2"; echo "projeto removido" ;;
+      add) sed -i.antes "s#</Solution>#<Project Path=\"$4\" /></Solution>#" "$2"; rm "$2.antes"; echo "projeto adicionado" ;;
+      remove) sed -i.antes "s#<Project Path=\"$4\" />##" "$2"; rm "$2.antes"; echo "projeto removido" ;;
     esac ;;
   restore*) d=$(dirname "$0")
     [ -f "$d/restore-falha" ] && { touch "$d/restore.falhou"; echo "error NU1101: pacote não encontrado" >&2; exit 1; }
@@ -170,17 +171,20 @@ impl Ui {
     }
 
     /// Process of the fake `dotnet build`, which only exits if interrupted.
-    pub fn build_process(&self) -> Option<PathBuf> {
+    pub fn build_process(&self) -> Option<Process> {
         let id = fs::read_to_string(self._dir.path().join("build.pid")).ok()?;
-        let process = Path::new("/proc").join(id.trim());
-        let is_ours = |line: String| line.contains("dotnet-falso");
-        fs::read_to_string(process.join("cmdline")).is_ok_and(is_ours).then_some(process)
+        let id: i32 = id.trim().parse().ok()?;
+        let is_ours = |it: &Process| it.id == id && it.command_line().contains("dotnet-falso");
+        processes::list().into_iter().find(is_ours)
     }
 
     /// Replaces the system terminal with a windowless one that keeps what appeared on screen.
     pub fn fake_system_terminal(&mut self) {
         let path = self._dir.path().join("terminal.sh");
-        let script = r#"sleep 60 | script -qfec "$*" "$(dirname "$0")/tela" >/dev/null"#;
+        let script = match cfg!(target_os = "macos") {
+            true => r#"sleep 60 | script -q -t 0 "$(dirname "$0")/tela" "$@" >/dev/null"#,
+            false => r#"sleep 60 | script -qfec "$*" "$(dirname "$0")/tela" >/dev/null"#,
+        };
         fs::write(&path, script).unwrap();
         let terminal = SystemTerminal::new("/bin/sh", &[path.to_str().unwrap()]);
         let workspace = self.workspace.clone();

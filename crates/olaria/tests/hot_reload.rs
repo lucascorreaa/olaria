@@ -184,5 +184,5 @@ fn saving_changes_the_program_that_is_being_debugged() {
     });
     let process = ui.read_debugger(|debugger| debugger.sessions()[0].process).unwrap();
     ui.press("shift-f5");
-    ui.wait_until("o fim", |_| !Path::new(&format!("/proc/{process}")).exists());
+    ui.wait_until("o fim", |_| !olaria_core::support::processes::is_running(process));
 }

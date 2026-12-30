@@ -170,12 +170,24 @@ mod tests {
         (header[16], header[17])
     }
 
+    /// Not a test: the program that the one below starts.
+    #[test]
+    fn waits_as_the_program() {
+        if std::env::var_os(PIPE).is_some() {
+            thread::sleep(Duration::from_secs(60));
+        }
+    }
+
     #[test]
     fn holds_only_the_program() {
         let (sender, apps) = mpsc::channel();
         let port = Port::open(move |app| sender.send(app).unwrap()).unwrap();
-        let mut program =
-            std::process::Command::new("sleep").arg("60").env(PIPE, "canal").spawn().unwrap();
+        // macOS hides the environment of its own programs, such as `sleep`.
+        let mut program = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "debug::hot_reload::port::tests::waits_as_the_program"])
+            .env(PIPE, "canal")
+            .spawn()
+            .unwrap();
         let mut tool = greet(&port, std::process::id().into());
         assert_eq!(command(&mut tool), RESUME_RUNTIME);
 

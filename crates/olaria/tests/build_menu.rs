@@ -33,9 +33,7 @@ impl Ui {
     /// Arguments of the fake `dotnet build` running now.
     fn build_arguments(&mut self) -> Vec<String> {
         self.wait_until("a compilação começar", |ui| ui.build_process().is_some());
-        let cmdline = fs::read(self.build_process().unwrap().join("cmdline")).unwrap();
-        let parts = cmdline.split(|byte| *byte == 0).map(|part| String::from_utf8_lossy(part));
-        parts.map(|part| part.into_owned()).collect()
+        self.build_process().unwrap().arguments
     }
 }
 

@@ -51,10 +51,7 @@ fn shop(ui: &mut Ui) -> PathBuf {
 fn build_arguments(ui: &mut Ui) -> Vec<String> {
     ui.act(olaria::actions::Build);
     ui.wait_until("a compilação começar", |ui| ui.build_process().is_some());
-    let process = ui.build_process().unwrap();
-    let line = fs::read(process.join("cmdline")).unwrap();
-    let arguments = line.split(|byte| *byte == 0).map(|arg| String::from_utf8_lossy(arg).into());
-    let arguments = arguments.collect();
+    let arguments = ui.build_process().unwrap().arguments;
     ui.press("shift-f5");
     ui.wait_until("a compilação parar", |ui| ui.build_process().is_none());
     arguments

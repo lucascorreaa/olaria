@@ -205,7 +205,10 @@ mod tests {
     fn fake(dir: &Path) -> SystemTerminal {
         let script = dir.join("terminal.sh");
         // Like Ptyxis, replaces `$$` with `$` in what it receives.
+        #[cfg(not(target_os = "macos"))]
         let text = r#"sleep 15 | script -qfec "$(echo "$*" | sed 's/[$][$]/$/g')" "$(dirname "$0")/tela" >/dev/null"#;
+        #[cfg(target_os = "macos")]
+        let text = r#"sleep 15 | script -q -t 0 "$(dirname "$0")/tela" "$@" >/dev/null"#;
         fs::write(&script, text).unwrap();
         SystemTerminal::new("/bin/sh", &[script.to_str().unwrap()])
     }
@@ -247,12 +250,11 @@ mod tests {
         let mut program =
             terminal.open("Loja", Path::new("/"), Some(&command), &HashMap::new()).unwrap();
         wait(&mut program, |state| matches!(state, ExternalState::Running(_)));
-        let process =
-            Path::new("/proc").join(program.process.unwrap().as_raw_nonzero().to_string());
-        assert!(process.exists());
+        let process = program.process.unwrap();
+        assert!(test_kill_process(process).is_ok());
         drop(program);
         for _ in 0..60 {
-            if !process.exists() {
+            if test_kill_process(process).is_err() {
                 return;
             }
             sleep(Duration::from_millis(50));
@@ -266,7 +268,7 @@ mod tests {
         let terminal = fake(dir.path());
         let mut program = terminal.open("Loja", Path::new("/"), None, &HashMap::new()).unwrap();
         let state = wait(&mut program, |state| matches!(state, ExternalState::Running(_)));
-        assert!(matches!(state, ExternalState::Running(device) if device.starts_with("/dev/pts")));
+        assert!(matches!(state, ExternalState::Running(device) if device.starts_with("/dev")));
         program.finish("Encerrado com código 0.").unwrap();
         for _ in 0..60 {
             let screen = fs::read_to_string(dir.path().join("tela")).unwrap_or_default();
