@@ -14,7 +14,7 @@ jobs:
           sleep infinity & P=$!; sleep 1; kill -0 $P && echo "sleep infinity OK" || echo "sleep infinity FAILS"; kill $P
           curl -sLO https://github.com/Samsung/netcoredbg/releases/download/3.2.0-1092/netcoredbg-osx-arm64.zip
           tar -xf netcoredbg-osx-arm64.zip; ls -l netcoredbg; codesign -dv netcoredbg/netcoredbg; netcoredbg/netcoredbg --version
-          dotnet --version
+          echo "{\"sdk\":{\"version\":\"10.0.100\",\"rollForward\":\"latestFeature\"}}" > global.json; dotnet --version
           dotnet new console -o app >/dev/null; printf 'for (var i = 0; ; i++)\n{\n    Thread.Sleep(300);\n    Console.WriteLine("volta " + i);\n}\n' > app/Program.cs
-          dotnet build app -v q | tail -2; D=$(which dotnet); DLL=$PWD/app/bin/Debug/net10.0/app.dll; N=$PWD/netcoredbg/netcoredbg
+          dotnet build app -v q | tail -2; D=$(which dotnet); DLL=$(ls $PWD/app/bin/Debug/*/app.dll); ls $DLL; N=$PWD/netcoredbg/netcoredbg
           for m in launch-first bps-first attach suspend; do echo "=== $m"; python3 probe/dap.py $m $N $D $DLL; done

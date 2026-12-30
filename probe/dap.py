@@ -13,7 +13,7 @@ def read():
         if not l: print('EOF',flush=True); return
         if l.lower().startswith(b'content-length'):
             n=int(l.split(b':')[1]); p.stdout.readline(); m=json.loads(p.stdout.read(n))
-            if m.get('event')=='capabilities' or m.get('command')=='initialize': continue
+            if m.get('event') in('capabilities','module','thread') or m.get('command')=='initialize': continue
             print('<',json.dumps({k:m[k] for k in('command','event','success','message','body') if m.get(k) is not None})[:260],flush=True)
             if m.get('event')=='initialized': ready.set()
             if m.get('event')=='stopped': done.set(); send('stackTrace',dict(threadId=m['body']['threadId']))
