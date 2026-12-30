@@ -212,6 +212,10 @@ fn the_rules_decide_when_the_program_stops() {
 
 #[test]
 fn the_margin_and_the_window_change_the_breakpoints() {
+    // There, the menu of the margin belongs to the system, outside the window.
+    if cfg!(target_os = "macos") {
+        return;
+    }
     let (mut ui, _) = Ui::open_console(PROGRAM);
     ui.right_click_margin(5);
     ui.click("Inserir ponto com condição...");

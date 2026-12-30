@@ -108,7 +108,9 @@ impl Ui {
     }
 
     pub fn with_dotnet(dotnet: impl FnOnce(&Path) -> Dotnet) -> Self {
-        let dir = tempfile::tempdir().unwrap();
+        // On macOS this folder is reached by a link, and Git and .NET answer with the real path.
+        let temporary = std::env::temp_dir().canonicalize().unwrap();
+        let dir = tempfile::tempdir_in(temporary).unwrap();
         fs::create_dir(dir.path().join("home")).unwrap();
         let dotnet = dotnet(dir.path());
         Self::open(dir, dotnet)
