@@ -3,7 +3,8 @@ on: {push: {branches: [dbg-probe]}}
 permissions: {contents: read}
 jobs:
   mac:
-    runs-on: macos-latest
+    runs-on: ${{ matrix.os }}
+    strategy: {fail-fast: false, matrix: {os: [macos-15, macos-14, macos-26]}}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
