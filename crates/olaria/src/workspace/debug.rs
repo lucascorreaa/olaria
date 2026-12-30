@@ -157,7 +157,7 @@ impl Workspace {
         let command = TerminalCommand {
             title: name.clone(),
             folder: folder.clone(),
-            program: (!is_outside).then(|| ("sleep".into(), vec!["infinity".into()])),
+            program: (!is_outside).then(|| ("tail".into(), vec!["-f".into(), "/dev/null".into()])),
             environment: HashMap::new(),
         };
         let mut arguments = vec![target.into_os_string()];

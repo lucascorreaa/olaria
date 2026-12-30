@@ -1,6 +1,10 @@
 //! Shortcuts on macOS: the ones of Visual Studio, with `Ctrl`, plus the same ones with `Cmd`.
 
-use gpui_kit::{App, KeyBinding, component::input};
+use gpui_kit::{
+    App, KeyBinding,
+    base::input::{AddCursorAbove, AddCursorBelow},
+    component::input,
+};
 
 /// The kit gives text fields the `Ctrl` keys of Windows only outside macOS.
 pub fn bind_text_keys(cx: &mut App) {
@@ -23,6 +27,8 @@ pub fn bind_text_keys(cx: &mut App) {
         KeyBinding::new("ctrl-right", input::MoveToNextWord, context),
         KeyBinding::new("ctrl-shift-left", input::SelectToPreviousWordStart, context),
         KeyBinding::new("ctrl-shift-right", input::SelectToNextWordEnd, context),
+        KeyBinding::new("shift-alt-up", AddCursorAbove, context),
+        KeyBinding::new("shift-alt-down", AddCursorBelow, context),
         KeyBinding::new("ctrl-backspace", input::DeleteToPreviousWordStart, context),
         KeyBinding::new("ctrl-delete", input::DeleteToNextWordEnd, context),
     ]);

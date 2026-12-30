@@ -26,6 +26,13 @@ impl Cancel {
         if let State::Running(group) = *state {
             // `dotnet build` spawns other processes; the signal goes to the whole group.
             kill_process_group(group, Signal::TERM).ok();
+            if cfg!(target_os = "macos") {
+                // There, a child being created at this very moment misses the signal.
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_millis(200));
+                    kill_process_group(group, Signal::TERM).ok();
+                });
+            }
         }
         *state = State::Cancelled;
     }
